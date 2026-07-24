@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code sin Misterio — el taller interactivo</title>
+<meta name="description" content="Explorador interactivo del taller: la arquitectura correcta para trabajar con Claude Code. Serie Sin Misterio, libro 1.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Inter:wght@400;500;600;700;800&family=Spectral:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#201B2E; --ink2:#2E2742; --paper:#FBF7F0; --mist:#ECE5D8;
+    --gold:#E1A12C; --gold2:#8A5A0A; --slate:#57525F;
+    --z1:#4453C4; --z2:#107E70; --z3:#E1A12C; --z4:#C24A38; --ok:#2E6E4B;
+    --fmono:ui-monospace,"SFMono-Regular","Courier New",monospace;
+    --fd:"Fraunces",Georgia,serif; --fb:"Inter",system-ui,sans-serif; --fr:"Spectral",Georgia,serif;
+  }
+  *{margin:0;box-sizing:border-box}
+  body{font-family:var(--fb);color:var(--ink);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  a{color:var(--gold2)}
+
+  /* Header ------------------------------------------------------ */
+  header.top{background:var(--ink);color:var(--paper);padding:22px 0 30px}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .mark{font-weight:800;letter-spacing:.06em;font-size:15px}
+  .mark .cur{color:var(--gold)}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .prompt{font-family:var(--fmono);font-size:14px;background:var(--ink2);border-radius:10px;padding:11px 14px;display:inline-block;margin:22px 0 6px}
+  .prompt .g{color:var(--gold)} .prompt .p{color:var(--paper)} .prompt .d{color:#B6AEC2}
+  h1{font-family:var(--fd);font-weight:900;font-size:clamp(30px,6vw,52px);line-height:.98;letter-spacing:-.01em;margin-top:14px}
+  h1 .a{color:var(--gold)}
+  .sub{font-family:var(--fr);font-size:clamp(15px,2.4vw,19px);color:var(--mist);max-width:34ch;margin-top:12px}
+  .langtog{display:flex;gap:0;border:1px solid rgba(255,255,255,.25);border-radius:8px;overflow:hidden}
+  .langtog button{font-family:var(--fb);font-weight:700;font-size:12px;letter-spacing:.06em;background:transparent;color:var(--mist);border:0;padding:7px 13px;cursor:pointer}
+  .langtog button.on{background:var(--gold);color:var(--ink)}
+
+  /* Intro ------------------------------------------------------- */
+  .intro{padding:34px 0 6px}
+  .intro p{font-family:var(--fr);font-size:18px;max-width:60ch;color:var(--ink)}
+  .hint{font-size:13px;color:var(--slate);margin-top:12px}
+  .hint b{color:var(--gold2)}
+
+  /* Workshop ---------------------------------------------------- */
+  section.shop{padding:14px 0 8px}
+  .shoptitle{font-family:var(--fb);font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);margin-bottom:12px}
+  .layer{border:1px solid var(--mist);border-radius:12px;overflow:hidden;margin-bottom:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .layhead{display:flex;align-items:stretch;cursor:pointer;user-select:none}
+  .laytag{flex:none;width:132px;padding:14px 14px;color:#fff;display:flex;flex-direction:column;justify-content:center}
+  .laytag.t3{color:var(--ink)}
+  .laytag .nm{font-family:var(--fb);font-weight:800;font-size:16px;line-height:1.05}
+  .laytag .tech{font-family:var(--fmono);font-size:12px;margin-top:3px;opacity:.92}
+  .laytag .zn{font-family:var(--fb);font-size:11px;margin-top:5px;opacity:.9}
+  .laybody{flex:1;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .laybody .short{font-family:var(--fr);font-size:15px;color:var(--slate)}
+  .chev{flex:none;color:var(--slate);font-size:18px;transition:transform .2s}
+  .layer.open .chev{transform:rotate(90deg)}
+  .detail{max-height:0;overflow:hidden;transition:max-height .28s ease;background:color-mix(in srgb,var(--mist) 26%,#fff)}
+  .layer.open .detail{max-height:360px}
+  .detail .inner{padding:14px 16px 16px;border-top:1px solid var(--mist)}
+  .detail p{font-family:var(--fr);font-size:15px;max-width:64ch}
+  .build{margin-top:10px;background:var(--ink);color:var(--paper);border-radius:9px;padding:11px 13px;font-size:13.5px;line-height:1.45}
+  .build b{color:var(--gold)}
+  .z1{background:var(--z1)} .z2{background:var(--z2)} .z3{background:var(--z3)} .z4{background:var(--z4)}
+  .buildorder{text-align:center;font-family:var(--fb);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2);margin:6px 0 16px}
+
+  /* Legend + downloads ----------------------------------------- */
+  .legend{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;font-size:13px;color:var(--slate);margin:8px 0 28px}
+  .legend span{white-space:nowrap}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:5px}
+  .dl{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:8px 0 34px}
+  .dl a{font-family:var(--fb);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);background:var(--gold);padding:12px 18px;border-radius:10px}
+  .dl a.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+
+  /* Live simulated terminal ------------------------------------ */
+  section.live{padding:26px 0 10px}
+  .sesstabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .sesstabs button{font-family:var(--fb);font-weight:700;font-size:13px;border:1.5px solid var(--mist);background:#fff;color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer}
+  .sesstabs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .sim{background:#0C0C14;border-radius:12px;padding:16px 18px;font-family:var(--fmono);font-size:14px;line-height:1.6;color:#E8E6EF;min-height:190px}
+  .sim .l{white-space:pre-wrap;word-break:break-word;margin:1px 0}
+  .sim .g{color:var(--gold)} .sim .dim{color:#9A93AC} .sim .grn{color:#5FD38A} .sim .b{font-weight:700}
+  .sim .caret{color:var(--gold)}
+  .simask{margin:6px 0;background:#2E2742;border:1px solid var(--gold);border-radius:8px;padding:7px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .simask .q{color:#E8E6EF}
+  .simask button{font-family:var(--fmono);font-weight:700;font-size:13px;border:0;border-radius:6px;padding:4px 14px;cursor:pointer}
+  .simask .yes{background:var(--ok);color:#fff} .simask .no{background:#4a4458;color:#fff}
+  .simask .menopt{background:#4453C4;color:#fff}
+  .simctl{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .simctl button{font-family:var(--fb);font-weight:700;font-size:14px;background:var(--gold);color:var(--ink);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+  .simctl button.ghost{background:transparent;border:1.5px solid var(--slate);color:var(--ink)}
+  .simnote{font-family:var(--fr);font-size:13.5px;color:var(--slate);margin-top:10px;max-width:64ch}
+
+  footer{border-top:1px solid var(--mist);padding:22px 0 40px;color:var(--slate);font-size:12.5px}
+  footer .discl{margin-top:8px;max-width:70ch}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="bar">
+    <span class="mark" data-es="SIN&nbsp;MISTERIO" data-en="DEMYSTIFIED">SIN&nbsp;MISTERIO<span class="cur">_</span></span>
+    <div class="bar" style="gap:14px">
+      <span class="eyebrow" data-es="Libro 1 · Guía visual" data-en="Book 1 · Visual guide">Libro 1 · Guía visual</span>
+      <div class="langtog" role="group" aria-label="idioma">
+        <button id="btn-es" class="on" onclick="setLang('es')">ES</button>
+        <button id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </div>
+  <div class="prompt"><span class="g">▸</span> <span class="p">claude</span> <span class="d" data-es="“ayúdame a…”" data-en="“help me…”">“ayúdame a…”</span><span class="g">▍</span></div>
+  <h1><span data-es="Claude Code" data-en="Claude Code">Claude Code</span><br><span class="a" data-es="sin misterio" data-en="demystified">sin misterio</span></h1>
+  <p class="sub" data-es="La guía visual para trabajar con la IA que programa — de tu primer prompt (lo que le pides) a tu propio sistema."
+     data-en="The visual guide to working with the AI that codes — from your first prompt (what you ask it) to your own system.">La guía visual para trabajar con la IA que programa — de tu primer prompt (lo que le pides) a tu propio sistema.</p>
+</div></header>
+
+<main class="wrap">
+  <div class="intro">
+    <p data-es="Claude Code es un asistente experto que trabaja dentro de tu computadora. Tú preparas el taller. Estas son sus siete piezas, agrupadas en cuatro zonas de color. No necesitas entenderlas todas hoy: se construye de abajo hacia arriba, agregando cada una el día que la necesitas. Toca cualquier pieza para abrirla."
+       data-en="Claude Code is an expert assistant that works inside your computer. You set up the workshop. These are its seven pieces, grouped into four color zones. You don't need to understand them all today: it's built bottom-up, adding each one the day you need it. Tap any piece to open it.">Claude Code es un asistente experto que trabaja dentro de tu computadora. Tú preparas el taller. Estas son sus siete piezas, agrupadas en cuatro zonas de color. No necesitas entenderlas todas hoy: se construye de abajo hacia arriba, agregando cada una el día que la necesitas. Toca cualquier pieza para abrirla.</p>
+    <p class="hint" data-es="▸ Toca cada pieza para abrir su explicación y un paso “Construye”." data-en="▸ Tap each piece to open its explanation and a “Build” step.">▸ Toca cada pieza para abrir su explicación y un paso “Construye”.</p>
+  </div>
+
+  <section class="shop">
+    <div class="shoptitle" data-es="Tu taller — 7 piezas, 4 zonas" data-en="Your workshop — 7 pieces, 4 zones">Tu taller — 7 piezas, 4 zonas</div>
+    <div id="layers"></div>
+    <div class="buildorder" data-es="↑ arriba, lo último que agregas · ↓ abajo, el cimiento" data-en="↑ top, the last you add · ↓ bottom, the foundation">↑ arriba, lo último que agregas · ↓ abajo, el cimiento</div>
+    <div class="legend">
+      <span><span class="sw z1"></span><span data-es="El asistente y sus límites" data-en="The assistant &amp; its limits">El asistente y sus límites</span></span>
+      <span><span class="sw z2"></span><span data-es="La mesa (contexto)" data-en="The bench (context)">La mesa (contexto)</span></span>
+      <span><span class="sw z3"></span><span data-es="Tu configuración" data-en="Your configuration">Tu configuración</span></span>
+      <span><span class="sw z4"></span><span data-es="Extensiones" data-en="Extensions">Extensiones</span></span>
+    </div>
+  </section>
+
+  <section class="live">
+    <div class="shoptitle" data-es="Taller en vivo (simulado)" data-en="Live workshop (simulated)">Taller en vivo (simulado)</div>
+    <p class="hint" data-es="▸ Pulsa Reproducir y mira una sesión paso a paso: pides, Claude propone, tú apruebas, hace." data-en="▸ Hit Play and watch a session step by step: you ask, Claude proposes, you approve, it does.">▸ Pulsa Reproducir y mira una sesión paso a paso: pides, Claude propone, tú apruebas, hace.</p>
+    <div style="border:1.5px solid var(--gold);background:rgba(225,161,44,.08);border-radius:10px;padding:11px 14px;margin:0 0 12px;font-family:var(--fr);font-size:13.5px;color:var(--ink)"
+         data-es="<b>Antes de empezar (una sola vez):</b> instala Claude Code con la guía oficial (code.claude.com/docs), abre tu <b>terminal</b> y escribe <code>claude</code>. Eso abre la “caja negra” de abajo; a partir de ahí cada taller es una charla como estas."
+         data-en="<b>Before you start (just once):</b> install Claude Code with the official guide (code.claude.com/docs), open your <b>terminal</b> and type <code>claude</code>. That opens the “black box” below; from there each workshop is a chat like these."><b>Antes de empezar (una sola vez):</b> instala Claude Code con la guía oficial (code.claude.com/docs), abre tu <b>terminal</b> y escribe <code>claude</code>. Eso abre la “caja negra” de abajo; a partir de ahí cada taller es una charla como estas.</div>
+    <p class="hint" style="margin-top:0" data-es="Estos 11 talleres recorren las mismas 4 zonas del diagrama de arriba, de abajo hacia arriba: confianza → contexto → tu configuración → extensiones." data-en="These 11 workshops walk the same 4 zones as the diagram above, bottom-up: trust → context → your configuration → extensions.">Estos 11 talleres recorren las mismas 4 zonas del diagrama de arriba, de abajo hacia arriba: confianza → contexto → tu configuración → extensiones.</p>
+    <div class="sesstabs" id="sesstabs"></div>
+    <p class="simnote" style="margin-top:0;margin-bottom:6px" data-es="Esta caja negra es la <b>terminal</b>: aquí le escribes a Claude en tus palabras, y también comandos cortos que empiezan con “/” (como /clear). Pulsa ▶ y míralo paso a paso." data-en="This black box is the <b>terminal</b>: here you write to Claude in your own words, and also short commands starting with “/” (like /clear). Hit ▶ and watch it step by step.">Esta caja negra es la <b>terminal</b>: aquí le escribes a Claude en tus palabras, y también comandos cortos que empiezan con “/” (como /clear). Pulsa ▶ y míralo paso a paso.</p>
+    <div class="sim" id="sim" aria-live="polite"></div>
+    <div class="simctl">
+      <button id="playbtn" onclick="playSession()">▶ <span data-es="Reproducir" data-en="Play">Reproducir</span></button>
+      <button class="ghost" onclick="resetSession(true)" data-es="Reiniciar" data-en="Reset">Reiniciar</button>
+    </div>
+    <p class="simnote" data-es="Reconstrucción fiel de una sesión real. No ejecuta Claude en vivo — es para aprender el ritmo sin riesgo. Cuando digas “sí”, verás que actúa; con “no”, se detiene."
+       data-en="A faithful reconstruction of a real session. It doesn't run Claude live — it's to learn the rhythm risk-free. Say “yes” and it acts; say “no” and it stops.">Reconstrucción fiel de una sesión real. No ejecuta Claude en vivo — es para aprender el ritmo sin riesgo. Cuando digas “sí”, verás que actúa; con “no”, se detiene.</p>
+    <div style="border-top:1.5px solid var(--mist);margin-top:16px;padding-top:12px;font-family:var(--fr);font-size:13.5px;color:var(--ink)"
+         data-es="<b>¿Y ahora?</b> Tu siguiente movimiento: instala Claude Code, abre la terminal, escribe <code>claude</code> y repite el <b>Taller 1</b> con tus propias palabras. Cuando lo domines, sube un peldaño (contexto → configuración → extensiones). El libro completo (PDF, abajo) profundiza cada pieza con su glosario."
+         data-en="<b>What now?</b> Your next move: install Claude Code, open the terminal, type <code>claude</code> and repeat <b>Workshop 1</b> in your own words. Once you\'ve got it, climb a rung (context → configuration → extensions). The full book (PDF, below) goes deeper into each piece, with its glossary."><b>¿Y ahora?</b> Tu siguiente movimiento: instala Claude Code, abre la terminal, escribe <code>claude</code> y repite el <b>Taller 1</b> con tus propias palabras. Cuando lo domines, sube un peldaño (contexto → configuración → extensiones). El libro completo (PDF, abajo) profundiza cada pieza con su glosario.</div>
+  </section>
+
+  <div class="dl">
+    <a href="./pdf/Claude_Code_sin_Misterio_ES.pdf" data-es="Descargar libro (ES · PDF)" data-en="Download book (ES · PDF)">Descargar libro (ES · PDF)</a>
+    <a class="alt" href="./pdf/Claude_Code_Demystified_EN.pdf" data-es="Download (EN · PDF)" data-en="Download (EN · PDF)">Download (EN · PDF)</a>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <div><b>Julian Grijalba</b> · <span data-es="Serie Sin Misterio · Libro 1 · v1.0 · 2026" data-en="Demystified series · Book 1 · v1.0 · 2026">Serie Sin Misterio · Libro 1 · v1.0 · 2026</span></div>
+  <div class="discl" data-es="Obra personal e independiente. No es una publicación de Anthropic ni de Roche. Claude y Claude Code son marcas de Anthropic. Hecho con el mismo taller editorial del libro La Distancia (framework ROOT)."
+       data-en="A personal, independent work. Not a publication of Anthropic or Roche. Claude and Claude Code are trademarks of Anthropic. Made with the same editorial workshop as the book La Distancia (the ROOT framework).">Obra personal e independiente. No es una publicación de Anthropic ni de Roche. Claude y Claude Code son marcas de Anthropic. Hecho con el mismo taller editorial del libro La Distancia (framework ROOT).</div>
+</div></footer>
+
+<script>
+// Las 7 piezas, de arriba (última que agregas) a abajo (cimiento).
+const PIECES = [
+  {z:4, nm:{es:"Aprendices",en:"Apprentices"}, tech:"subagentes", zn:{es:"extensiones",en:"extensions"},
+   short:{es:"Equipo que ejecuta pedazos y regresa.",en:"A team that executes pieces and returns."},
+   detail:{es:"Un subagente es un aprendiz con una misión acotada y su propia mesa. Delegas para no ensuciar tu mesa o para hacer varias cosas a la vez. Cuesta esfuerzo: delega solo trabajo amplio y divisible.",
+           en:"A subagent is an apprentice with a narrow mission and its own bench. You delegate to keep your bench clean, or to do several things at once. It costs effort: delegate only broad, divisible work."},
+   build:{es:"La próxima vez que debas revisar muchos archivos para hallar un dato, pídele a Claude que use un subagente. Recibes solo la respuesta, con tu mesa intacta.",
+          en:"Next time you must comb many files for one fact, ask Claude to use a subagent. You get back just the answer, with your bench intact."}},
+  {z:4, nm:{es:"Enchufes",en:"Plugs"}, tech:"MCP", zn:{es:"extensiones",en:"extensions"},
+   short:{es:"Poder externo (calendario, datos). Pocos, los del día.",en:"External power (calendar, data). Few, today’s ones."},
+   detail:{es:"Un MCP es un enchufe estándar a una herramienta externa. Cada uno da poder y ocupa mesa, aunque no lo uses ese día. Enchufa pocos y pásalos por tres filtros: ¿lo uso seguido?, ¿hay forma más simple?, ¿puedo desenchufarlo?",
+           en:"An MCP is a standard plug to an external tool. Each gives power and takes up bench space, even unused. Plug in few, and run them through three filters: do I use it often?, is there a simpler way?, can I unplug it?"},
+   build:{es:"Lista tus MCP activos y marca los que usaste esta semana. Desenchufa el resto: notarás al asistente más despierto.",
+          en:"List your active MCPs and mark the ones you used this week. Unplug the rest: you’ll notice a sharper assistant."}},
+  {z:3, nm:{es:"Resortes",en:"Springs"}, tech:"hooks", zn:{es:"tu configuración",en:"your config"},
+   short:{es:"Lo que pasa siempre, garantizado.",en:"What happens always, guaranteed."},
+   detail:{es:"Un hook es una garantía automática: “cada vez que pase X, haz Y”. Lo ejecuta el taller solo, como un resorte. Es mecanismo, no criterio. Resérvalo para lo que no puede fallar.",
+           en:"A hook is an automatic guarantee: “whenever X happens, do Y.” The workshop runs it on its own, like a spring. It’s a mechanism, not judgment. Reserve it for what cannot fail."},
+   build:{es:"Elige algo que nunca debe olvidarse (ej. avisarte al terminar una tarea larga) y pídele a Claude que lo configure como hook.",
+          en:"Pick something that must never be forgotten (e.g. alert you when a long task ends) and ask Claude to set it up as a hook."}},
+  {z:3, nm:{es:"Cajón",en:"Drawer"}, tech:"skills", zn:{es:"tu configuración",en:"your config"},
+   short:{es:"Recetas que entran solo cuando su descripción coincide.",en:"Recipes that come out only when their description matches."},
+   detail:{es:"Una skill es una receta guardada: pasos para una tarea concreta que Claude carga solo cuando su descripción coincide con tu pedido. Casi no ocupan mesa: solo su descripción queda a la vista; la receta entra cuando hace falta. Señal para crear una: la explicaste tres veces.",
+           en:"A skill is a saved recipe: steps for a specific task that Claude loads only when its description matches your request. They barely take bench space: only their description stays in view; the recipe comes out when needed. Signal to make one: you’ve explained it three times."},
+   build:{es:"Toma la tarea que más repites y escríbela como una skill de tres pasos con una descripción clara. Luego Claude la reconoce sola, o la llamas por su nombre.",
+          en:"Take your most-repeated task and write it as a three-step skill with a clear description. Then Claude recognizes it on its own, or you call it by name."}},
+  {z:3, nm:{es:"Cartel",en:"Sign"}, tech:"CLAUDE.md", zn:{es:"tu configuración",en:"your config"},
+   short:{es:"Las reglas de la casa: cómo comportarse, siempre.",en:"The house rules: how to behave, always."},
+   detail:{es:"CLAUDE.md es el cartel de reglas que Claude lee automáticamente al empezar. Van hechos y reglas que valen siempre, en pocas palabras (lo largo va a las recetas). Tres niveles se suman: personal, del proyecto y privado.",
+           en:"CLAUDE.md is the rules sign Claude reads automatically at the start. Put facts and always-true rules, in few words (long stuff goes to recipes). Three levels add up: personal, project and private."},
+   build:{es:"Crea un CLAUDE.md con cinco reglas, no más: empieza por las tres que más repites. Desde la próxima charla, Claude las respeta solo.",
+          en:"Create a CLAUDE.md with five rules, no more: start with the three you repeat most. From the next chat, Claude honors them on its own."}},
+  {z:2, nm:{es:"Mesa",en:"Bench"}, tech:{es:"contexto",en:"context"}, zn:{es:"la mesa",en:"the bench"},
+   short:{es:"Todo lo que “mira ahora”. Cuídala despejada.",en:"Everything it “looks at now.” Keep it clear."},
+   detail:{es:"La mesa es el contexto: tu charla, los archivos abiertos y las instrucciones. Es grande, pero no infinita; se mide en tokens (los pedacitos de texto que Claude lee y escribe). Cuando se llena, Claude la resume para hacer espacio — por eso a veces “se le olvida” un detalle.",
+           en:"The bench is the context: your chat, open files and instructions. It’s large, but not infinite; measured in tokens (the little chunks of text Claude reads and writes). When it fills up, Claude summarizes it to make room — that’s why it sometimes “forgets” a detail."},
+   build:{es:"Para una tarea nueva, abre una charla nueva. Muéstrale dónde está un archivo en vez de pegarlo entero. Cierra los temas que ya terminaron.",
+          en:"For a new task, open a new chat. Point it to a file instead of pasting the whole thing. Close topics that are already done."}},
+  {z:1, nm:{es:"Piso",en:"Floor"}, tech:{es:"confianza",en:"trust"}, zn:{es:"el asistente",en:"the assistant"},
+   short:{es:"El poder de Claude, solo dentro de lo que abres.",en:"Claude’s power, only within what you open."},
+   detail:{es:"El piso es la confianza y los límites: Claude tiene poder, pero solo dentro del taller que le abres, y pide permiso para lo delicado. Sobre este piso se para todo lo demás. Además trabaja en un ciclo: entender → planear → actuar → revisar.",
+           en:"The floor is trust and limits: Claude has power, but only within the workshop you open, and it asks permission for the sensitive stuff. Everything else stands on this floor. It also works in a cycle: understand → plan → act → check."},
+   build:{es:"En tu próxima tarea con varias partes, agrega: “antes de hacer nada, muéstrame el plan”. Verás el ciclo en cámara lenta y apruebas antes de actuar.",
+          en:"On your next multi-part task, add: “before doing anything, show me the plan.” You’ll see the cycle in slow motion and approve before it acts."}},
+];
+
+let LANG = 'es';
+function t(v){ return typeof v === 'string' ? v : (v[LANG] || v.es); }
+
+function renderLayers(){
+  const host = document.getElementById('layers');
+  host.innerHTML = '';
+  PIECES.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'layer';
+    el.innerHTML =
+      '<div class="layhead" role="button" tabindex="0" aria-expanded="false">' +
+        '<div class="laytag z'+p.z+(p.z===3?' t3':'')+'">' +
+          '<span class="nm">'+t(p.nm)+'</span>' +
+          '<span class="tech">'+t(p.tech)+'</span>' +
+          '<span class="zn">'+(LANG==='en'?'zone: ':'zona: ')+t(p.zn)+'</span>' +
+        '</div>' +
+        '<div class="laybody"><span class="short">'+t(p.short)+'</span><span class="chev">▸</span></div>' +
+      '</div>' +
+      '<div class="detail"><div class="inner"><p>'+t(p.detail)+'</p>' +
+        '<div class="build"><b>'+(LANG==='en'?'Build':'Construye')+' · </b>'+t(p.build)+'</div>' +
+      '</div></div>';
+    const head = el.querySelector('.layhead');
+    const toggle = () => { el.classList.toggle('open'); head.setAttribute('aria-expanded', el.classList.contains('open')); };
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
+    host.appendChild(el);
+  });
+}
+
+function setLang(l){
+  LANG = l;
+  document.documentElement.lang = l;
+  document.getElementById('btn-es').classList.toggle('on', l==='es');
+  document.getElementById('btn-en').classList.toggle('on', l==='en');
+  document.querySelectorAll('[data-es]').forEach(n => { n.innerHTML = n.getAttribute('data-'+l); });
+  renderLayers();
+  renderTabs(); resetSession();
+}
+
+// --- Taller en vivo (simulado): sesiones fieles a las reales ----------------
+const SESSIONS = [
+  // --- Base: confianza (talleres existentes) --------------------------------
+  {name:{es:"Tu primer taller",en:"Your first workshop"}, steps:[
+    {k:'prompt', es:'Crea notas.txt con 3 ideas para organizar mi semana', en:'Create notes.txt with 3 ideas to organize my week'},
+    {k:'out', es:'Claude — Voy a crear el archivo notas.txt con 3 líneas.', en:'Claude — I\'ll create the file notes.txt with 3 lines.'},
+    {k:'ask', q:{es:'¿Permito crear notas.txt?',en:'Allow creating notes.txt?'}},
+    {k:'ok', es:'✓ Creado notas.txt (3 líneas)', en:'✓ Created notes.txt (3 lines)'},
+    {k:'note', es:'Eso es “habla y actúa”: la compuerta de permiso — pidió tu sí antes de tocar el disco. (En el Taller “Poder con límites” verás además el cambio exacto antes de aceptar.)', en:'That\'s “talk and act”: the permission gate — it asked for your yes before touching the disk. (In the “Power with limits” workshop you\'ll also see the exact change before accepting.)'},
+  ]},
+  {name:{es:"El plano primero",en:"The plan first"}, steps:[
+    {k:'prompt', es:'Ordena esta carpeta por tipo. Antes de mover nada, muéstrame el plan.', en:'Sort this folder by type. Before moving anything, show me the plan.'},
+    {k:'out', es:'Claude — Plan: 1) leer la carpeta  2) agrupar por extensión (el .pdf/.txt/.jpg del final del nombre)  3) mover a subcarpetas. No borro nada.', en:'Claude — Plan: 1) read the folder  2) group by extension (the .pdf/.txt/.jpg at the end of the name)  3) move to subfolders. I delete nothing.'},
+    {k:'ask', q:{es:'¿Ejecuto el plan?',en:'Run the plan?'}},
+    {k:'ok', es:'✓ 14 archivos movidos a 4 subcarpetas. Nada borrado.', en:'✓ 14 files moved to 4 subfolders. Nothing deleted.'},
+    {k:'note', es:'Describiste antes de construir: revisaste el plano y solo entonces actuó.', en:'You described before building: you reviewed the plan and only then it acted.'},
+  ]},
+  {name:{es:"Poder con límites",en:"Power with limits"}, steps:[
+    {k:'prompt', es:'Abre datos.csv (ya existe) y agrégale una columna Total', en:'Open data.csv (it already exists) and add a Total column'},
+    {k:'out', es:'Claude — Voy a cambiar datos.csv. Mira el diff (la comparación antes/después) antes de decidir:   − fila sin total (lo que sale)   + fila con Total (lo que entra).', en:'Claude — I\'ll change data.csv. Look at the diff (the before/after comparison) before you decide:   − row without total (what leaves)   + row with Total (what enters).'},
+    {k:'ask', q:{es:'¿Aplico el cambio a datos.csv?',en:'Apply the change to data.csv?'}},
+    {k:'ok', es:'✓ datos.csv actualizado con la columna Total.', en:'✓ data.csv updated with the Total column.'},
+    {k:'note', es:'Antes de aceptar viste el diff (“−” lo que sale, “+” lo que entra). Ese es el punto: revisas el cambio exacto antes de que quede. Claude tiene las manos; tú, las llaves.', en:'Before accepting you saw the diff (“−” what leaves, “+” what enters). That\'s the point: you review the exact change before it sticks. Claude has the hands; you hold the keys.'},
+  ]},
+  // --- Red de seguridad y hábito diario -------------------------------------
+  {name:{es:"Si algo sale mal",en:"If something goes wrong"}, steps:[
+    {k:'prompt', es:'Se está yendo por un camino que no quiero.', en:'It\'s going somewhere I don\'t want.'},
+    {k:'out', es:'Claude — Pulsa Esc (una tecla del teclado) para frenarme ya. ¿Quieres volver atrás? Pulsa Esc dos veces (o escribe /rewind) y TÚ abres el menú de rebobinado para elegir qué restaurar.', en:'Claude — Press Esc (a key on your keyboard) to stop me now. Want to go back? Press Esc twice (or type /rewind) and YOU open the rewind menu to choose what to restore.'},
+    {k:'menu', q:{es:'Tú abres el menú (Esc, Esc o /rewind) → eliges qué restaurar:',en:'You open the menu (Esc, Esc or /rewind) → choose what to restore:'}, opts:[{es:'Archivos',en:'Files'},{es:'Conversación',en:'Conversation'},{es:'Ambos',en:'Both'}]},
+    {k:'ok', es:'✓ Restaurado a un punto anterior. Deshace mis ediciones a los archivos; pero lo que ya salió al mundo no vuelve (un correo enviado, o un archivo que un comando ya borró).', en:'✓ Restored to an earlier point. It undoes my edits to the files; but what already went out to the world doesn\'t come back (an email already sent, or a file a command already deleted).'},
+    {k:'note', es:'Esto es recuperar DESPUÉS (distinto de revisar antes de aceptar). El rebobinado arregla esta sesión; para un respaldo durable de tus archivos usa git (git = un historial que guarda cada versión de tus archivos). Nunca estás atrapado.', en:'This is recovering AFTER (vs reviewing before you accept). Rewind fixes this session; for a durable backup of your files use git (git = a history that keeps every version of your files). You\'re never trapped.'},
+  ]},
+  {name:{es:"No inflar el contexto",en:"Keep context light"}, steps:[
+    {k:'out', es:'(Llevamos rato en un tema largo; la memoria se fue llenando.)', en:'(We\'ve been on a long topic for a while; the memory kept filling up.)'},
+    {k:'out', es:'Contexto: ████████░░ 80% lleno. “Contexto” = la memoria de esta charla; se mide en “tokens” (los pedacitos de texto que Claude lee y escribe).', en:'Context: ████████░░ 80% full. “Context” = this chat\'s memory; measured in “tokens” (the little chunks of text Claude reads and writes).'},
+    {k:'prompt', es:'/clear', en:'/clear'},
+    {k:'ok', es:'Contexto: ░░░░░░░░░░ casi vacío — arranco liviano. Tus archivos en disco no se tocan; Claude los vuelve a leer cuando los necesita.', en:'Context: ░░░░░░░░░░ nearly empty — I start light. Your files on disk aren\'t touched; Claude reads them again when it needs them.'},
+    {k:'note', es:'Al cambiar de tema, /clear vacía la memoria → respuestas más enfocadas y baratas. Fíjate: aquí NO aparece el botón Sí/No — /clear no toca tus archivos, por eso no pide permiso.', en:'When you switch topics, /clear empties the memory → sharper, cheaper answers. Notice: NO Yes/No button here — /clear doesn\'t touch your files, so it asks no permission.'},
+  ]},
+  {name:{es:"Señálalo, no lo pegues",en:"Point to it, don't paste it"}, steps:[
+    {k:'prompt', es:'Resume informe.pdf (está en mi carpeta). ¿Te pego las 40 páginas?', en:'Summarize report.pdf (it\'s in my folder). Should I paste the 40 pages?'},
+    {k:'out', es:'Claude — No hace falta pegarlas: lo abro yo y leo solo lo que necesito. Pegar 40 páginas llenaría la memoria sin motivo.', en:'Claude — No need to paste them: I\'ll open it and read only what I need. Pasting 40 pages would fill the memory for nothing.'},
+    {k:'ok', es:'✓ Resumen listo. Tu contexto quedó liviano: apunté al archivo en vez de tragarme todo el texto.', en:'✓ Summary ready. Your context stayed light: I pointed to the file instead of swallowing all the text.'},
+    {k:'note', es:'Truco de contexto: señala el archivo (su nombre o ruta — dónde está guardado, p. ej. Documentos/informe.pdf) en vez de pegarlo entero. Y para un tema nuevo, abre una charla nueva. Memoria liviana = mejores respuestas.', en:'Context trick: point to the file (its name or path — where it lives, e.g. Documents/report.pdf) instead of pasting it whole. And for a new topic, open a new chat. A light memory = better answers.'},
+  ]},
+  // --- Escalera de capacidades: persistencia y automatización ---------------
+  {name:{es:"El manual de la casa",en:"The house rules"}, steps:[
+    {k:'prompt', es:'Crea un archivo CLAUDE.md que diga: respóndeme siempre en español y con respuestas cortas.', en:'Create a CLAUDE.md file that says: always answer me in English and keep answers short.'},
+    {k:'out', es:'Claude — Voy a crear CLAUDE.md (un archivo de texto con tus reglas). Lo leeré al arrancar cada sesión en este proyecto (la carpeta donde trabajas).', en:'Claude — I\'ll create CLAUDE.md (a text file with your rules). I\'ll read it at the start of each session in this project (the folder where you work).'},
+    {k:'ask', q:{es:'¿Creo CLAUDE.md?',en:'Create CLAUDE.md?'}},
+    {k:'ok', es:'✓ Creado CLAUDE.md. Mañana, al abrir el proyecto, ya te responderé en español y corto sin que lo pidas.', en:'✓ Created CLAUDE.md. Tomorrow, when you open the project, I\'ll already answer in English and short without being asked.'},
+    {k:'note', es:'CLAUDE.md es la memoria de reglas del proyecto: una guía que Claude atiende, no una ley de hierro. ¿Una regla que DEBE cumplirse siempre? Eso es un hook (una regla automática; lo ves aquí abajo, en el taller “El hook que pasa siempre”).', en:'CLAUDE.md is the project\'s rule-memory: a guide Claude follows, not an iron law. A rule that MUST always hold? That\'s a hook (an automatic rule; see it right below, in the workshop “The hook that always runs”).'},
+  ]},
+  {name:{es:"De tarea repetida a skill",en:"Repeated task into a skill"}, steps:[
+    {k:'prompt', es:'Cada viernes armo el mismo informe. Guárdalo como una skill para no repetir los pasos.', en:'Every Friday I build the same report. Save it as a skill so I don\'t repeat the steps.'},
+    {k:'out', es:'Claude — Buena señal: si repites una tarea 3+ veces, conviene una skill (un atajo guardado). Voy a crear la skill informe-viernes con una descripción clara para reconocerla luego.', en:'Claude — Good sign: if you repeat a task 3+ times, a skill helps (a saved shortcut). I\'ll create the friday-report skill with a clear description so I can recognize it later.'},
+    {k:'ask', q:{es:'¿Guardo la skill informe-viernes?',en:'Save the friday-report skill?'}},
+    {k:'ok', es:'✓ Creada la skill informe-viernes (con una descripción que dice cuándo activarla).', en:'✓ Created the friday-report skill (with a description that says when to trigger it).'},
+    {k:'note', es:'Regla simple: la misma tarea 3+ veces → hazla skill. Claude la reconoce sobre todo por su DESCRIPCIÓN (o la mencionas tú explícitamente) — por eso conviene una frase clara de cuándo usarla.', en:'Simple rule: same task 3+ times → make it a skill. Claude recognizes it mostly by its DESCRIPTION (or you mention it explicitly) — so write a clear phrase of when to use it.'},
+  ]},
+  {name:{es:"El hook que pasa siempre",en:"The hook that always runs"}, steps:[
+    {k:'prompt', es:'Quiero no perder ninguna versión: guarda una copia de cada archivo antes de que lo cambies.', en:'I don\'t want to lose any version: save a copy of each file before you change it.'},
+    {k:'out', es:'Claude — Eso es un hook: una regla fija que corre SOLA, siempre. La anoto en .claude/settings.json (el archivo de ajustes del proyecto) para que se dispare antes de cada cambio, sin que tengas que pedirlo.', en:'Claude — That\'s a hook: a fixed rule that runs on its own, always. I\'ll write it in .claude/settings.json (the project\'s settings file) so it fires before every change, without you asking.'},
+    {k:'ask', q:{es:'¿Escribo la regla en .claude/settings.json?',en:'Write the rule into .claude/settings.json?'}},
+    {k:'ok', es:'✓ Hook activo. Desde ahora se guarda una copia antes de cada cambio — lo corre el sistema, no “me acuerdo” yo.', en:'✓ Hook active. From now on a copy is saved before each change — the system runs it, not “me remembering”.'},
+    {k:'note', es:'Diferencia clave: CLAUDE.md y las skills actúan bajo demanda (o si Claude las nota); un hook pasa SIEMPRE — es determinista (da el mismo resultado siempre, sin depender de que Claude se acuerde). Para reglas que no pueden fallar, usa un hook.', en:'Key difference: CLAUDE.md and skills act on demand (or if Claude notices them); a hook always runs — it\'s deterministic (same result every time, without relying on Claude remembering). For rules that can\'t fail, use a hook.'},
+  ]},
+  // --- Escalar (con criterio): extensiones -----------------------------------
+  {name:{es:"Conectar una herramienta (MCP)",en:"Connect a tool (MCP)"}, steps:[
+    {k:'prompt', es:'Quiero que Claude vea mis archivos en GitHub (una web donde se guarda código).', en:'I want Claude to see my files on GitHub (a website where code is stored).'},
+    {k:'out', es:'Claude — Eso pide un conector (MCP): un puente hacia una herramienta de fuera. No lo enchufo yo desde el chat; se instala una vez y tú lo autorizas fuera de aquí. Te muestro los pasos:', en:'Claude — That needs a connector (MCP): a bridge to an outside tool. I don\'t plug it in from the chat; you install it once and authorize it outside here. Here are the steps:'},
+    {k:'out', es:'1) Sales de la charla (escribes /exit; aquí Ctrl+C interrumpe, no copia) para volver a la terminal — la misma caja negra — y escribes  claude mcp add  (con la dirección o el comando del servicio).', en:'1) You leave the chat (type /exit; here Ctrl+C interrupts, it doesn\'t copy) to return to the terminal — the same black box — and type  claude mcp add  (with the service\'s address or command).'},
+    {k:'out', es:'2) Vuelves a abrir Claude (escribes  claude ), escribes  /mcp  y autorizas en el navegador; según el servicio, a veces eliges “solo lectura”.', en:'2) You reopen Claude (type  claude ), type  /mcp  and authorize in the browser; depending on the service, you sometimes choose “read-only”.'},
+    {k:'out', es:'3) Vuelves y me dices: “muéstrame mis archivos”.', en:'3) You come back and tell me: “show me my files”.'},
+    {k:'ok', es:'✓ Cuando lo hagas tú, quedará conectado. Nada de esto lo hice yo solo: tú autorizas fuera del chat (en este caso, por navegador).', en:'✓ Once you do it, it\'ll be connected. I did none of this on my own: you authorize outside the chat (in this case, via browser).'},
+    {k:'note', es:'Un conector (MCP) —el “enchufe” del diagrama— amplía lo que Claude alcanza (GitHub, tu disco, un calendario). Cada uno se autoriza distinto: unos por navegador (como este), otros con una clave (una contraseña que copias y pegas), y el alcance a veces lo eliges tú y a veces ya viene fijo. Es pieza avanzada: menos es más — conecta solo lo que de verdad usas.', en:'A connector (MCP) —the diagram\'s “plug”— extends what Claude can reach (GitHub, your disk, a calendar). Each is authorized differently: some via browser (like this one), others with a key (a password you copy and paste), and the scope you sometimes choose and sometimes comes fixed. It\'s an advanced piece: less is more — connect only what you truly use.'},
+  ]},
+  {name:{es:"Delegar a un subagente",en:"Delegate to a subagent"}, steps:[
+    {k:'prompt', es:'Revisa estos 8 archivos de registro (logs: el diario que va dejando un programa) y dime solo dónde están los errores.', en:'Review these 8 log files (logs: the diary a program leaves behind) and tell me only where the errors are.'},
+    {k:'out', es:'Claude — Son muchos. Lanzo un subagente (un ayudante aparte: es Claude trabajando solo en una tarea) que los lee todos y me devuelve solo lo importante (leer no cambia nada en tu disco).', en:'Claude — That\'s a lot. I\'ll launch a subagent (a helper on the side: it\'s Claude working alone on one task) that reads them all and returns just what matters (reading changes nothing on your disk).'},
+    {k:'ok', es:'✓ Subagente listo: 3 errores encontrados, sin llenar tu conversación con los 8 archivos.', en:'✓ Subagent done: 3 errors found, without filling your conversation with the 8 files.'},
+    {k:'note', es:'El subagente lee el mar de texto aparte y te trae la perla; tu contexto (tu conversación) queda limpio. Ojo: delegar cuesta tiempo y “tokens” (pedacitos de texto), así que no siempre conviene: para algo simple, uno basta.', en:'The subagent reads the sea of text apart and brings you the pearl; your context (your conversation) stays clean. Heads up: delegating costs time and “tokens” (little chunks of text), so it isn\'t always worth it: for something simple, one is enough.'},
+  ]},
+];
+
+let sIdx=0, busy=false;
+const $sim = () => document.getElementById('sim');
+const $tabs = () => document.getElementById('sesstabs');
+
+function renderTabs(){
+  const h=$tabs(); if(!h) return; h.innerHTML='';
+  SESSIONS.forEach((s,i)=>{ const b=document.createElement('button');
+    b.textContent=t(s.name); if(i===sIdx) b.className='on';
+    b.onclick=()=>{ if(busy) return; sIdx=i; renderTabs(); resetSession(); };
+    h.appendChild(b); });
+}
+function promptPrefix(){ return LANG==='en' ? 'C:\\Users\\julia\\my-workshop&gt; ' : 'C:\\Users\\julia\\mi-taller&gt; '; }
+function addLine(cls, html){ const d=document.createElement('div'); d.className='l '+(cls||''); d.innerHTML=html; $sim().appendChild(d); $sim().scrollTop=$sim().scrollHeight; return d; }
+function resetSession(){ const s=$sim(); if(!s) return; busy=false; s.innerHTML=''; addLine('dim', promptPrefix()+'<span class="caret">▍</span>'); }
+
+function typeLine(prefix, text, cls, done){
+  const d=addLine(cls, prefix); let i=0;
+  const iv=setInterval(()=>{ d.innerHTML=prefix+text.slice(0,++i)+'<span class="caret">▍</span>';
+    $sim().scrollTop=$sim().scrollHeight;
+    if(i>=text.length){ clearInterval(iv); d.innerHTML=prefix+text; done&&done(); } }, 20);
+}
+
+function playSession(){
+  if(busy) return; busy=true; resetSession(); busy=true;
+  // quitar el caret de la línea de prompt inicial
+  $sim().innerHTML=''; addLine('dim', promptPrefix().replace('&gt; ','&gt;')+' ');
+  let step=0; const steps=SESSIONS[sIdx].steps;
+  function next(){
+    if(step>=steps.length){ busy=false; return; }
+    const st=steps[step++];
+    if(st.k==='prompt'){ typeLine('<span class="g">▸</span> ', t(st), '', ()=>setTimeout(next,350)); }
+    else if(st.k==='out'){ addLine('dim', t(st)); setTimeout(next,600); }
+    else if(st.k==='ok'){ addLine('grn', t(st)); setTimeout(next,500); }
+    else if(st.k==='note'){ addLine('', '<span class="dim" style="font-style:italic">— '+t(st)+'</span>'); busy=false; }
+    else if(st.k==='ask'){
+      const box=addLine('', '');
+      box.innerHTML='<div class="simask"><span class="q">'+t(st.q)+'</span>'+
+        '<button class="yes">'+(LANG==='en'?'Yes':'Sí')+'</button>'+
+        '<button class="no">'+(LANG==='en'?'No':'No')+'</button></div>';
+      box.querySelector('.yes').onclick=()=>{ box.remove(); addLine('dim','&gt; '+(LANG==='en'?'yes':'sí')); setTimeout(next,300); };
+      box.querySelector('.no').onclick=()=>{ box.remove(); addLine('', '<span style="color:#F08672">'+(LANG==='en'?'Cancelled — nothing changed. You hold the keys.':'Cancelado — no se tocó nada. Tú tienes las llaves.')+'</span>'); busy=false; };
+    }
+    else if(st.k==='menu'){
+      const box=addLine('', '');
+      const btns=st.opts.map((o,ix)=>'<button class="menopt" data-ix="'+ix+'">'+t(o)+'</button>').join('');
+      box.innerHTML='<div class="simask"><span class="q">'+t(st.q)+'</span>'+btns+'</div>';
+      box.querySelectorAll('.menopt').forEach(b=>{ b.onclick=()=>{ const lbl=b.textContent; box.remove(); addLine('dim','&gt; '+lbl); setTimeout(next,300); }; });
+    }
+  }
+  next();
+}
+
+renderLayers();
+renderTabs();
+resetSession();
+</script>
+</body>
+</html>
